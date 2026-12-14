@@ -1,0 +1,212 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc} %Tildes
+\usepackage[spanish]{babel} %Traduce nombres coo abstract, sección, etc.. 
+\usepackage{hyperref}
+\addto\captionsspanish{ 
+        \def\contentsname{\'Indice}
+        \def\bibname{Referencias}
+        \def\tablename{Tabla}
+        \def\abstractname{Resumen}
+        }
+        
+\usepackage[T1]{fontenc} 
+\linespread{1.05} 
+\usepackage[hmarginratio=1:1,top=32mm,columnsep=20pt]{geometry} 
+\usepackage{abstract}
+\usepackage[hang, small,labelfont=bf,up]{caption} % Pies de figura/table customizados 
+\usepackage{graphicx} % Para insertar Figuras
+\usepackage{subfigure}
+%Para hacer una figura compuesta por varias subfiguras. 
+\usepackage{float} % Necesario para tablas y figuras en el formato multicolumn - el comando [H] especifica que la figura debe ser incluida en el lugar en el que está en el código. (e.g. \begin{table}[H])
+\usepackage{booktabs} %Paquete para hacer tablas: https://nhigham.com/2019/11/19/better-latex-tables-with-booktabs/ 
+
+\usepackage[hidelinks]{hyperref} % Genera hiperlinks cuando usamos las referencias o citas, o hacia links externos. 
+\usepackage{amssymb} % Define algunos símbolos matemáticos (consultar cuáles en https://milde.users.sourceforge.net/LUCR/Math/mathpackages/amssymb-symbols.pdf)
+\usepackage{amsmath} %Necesario para algunas expresiones matemáticas, como ecuaciones alineadas
+
+\usepackage{multicol} %Para usar multiples columnas 
+
+\renewcommand{\abstractnamefont}{\normalfont\bfseries} %Define el formato del titulo del abstract
+\renewcommand{\abstracttextfont}{\normalfont\small\itshape} %Define el formato del abstract 
+
+
+
+
+\title{\vspace{-15mm}\fontsize{20pt}{10pt}\textbf{Cuantizacion de la conductancia mediante el uso de nanocontactos de cobre}}
+
+\author{
+\large
+\textsc{Santino Viviani, Lucas Virzi}\\[2mm] 
+\normalsize Grupo  8\\ 
+\date{Diciembre 2025}
+\small
+}
+
+
+
+\begin{document}
+
+\maketitle
+\begin{abstract}
+
+En este trabajo se estudió experimentalmente la cuantización de la conductancia en nano contactos de cobre a temperatura ambiente. Mediante un montaje de bajo ruido basado en un amplificador OP‑07 y un contacto transitorio generado por un oscilador mecánico, se adquirieron 40 barridos de conductancia en función del tiempo. A partir del análisis estadístico de las curvas, se construyó un histograma que reveló picos correspondientes a los primeros niveles de cuantización. Mediante un ajuste por cuadrados mínimos, se obtuvo un parámetro de corrección, $X=(0.563 \pm 0.032)\frac{h}{2e^2}$, mediante el cual se corrigió el valor experimental del cuanto de conductancia obteniendo finalmente un valor $G_c=(0.93\pm 0.04)\frac{2e^2}{h}$, próximo al valor teórico $G_o=\frac{2e^2}{h}$. Los resultados demuestran la viabilidad de observar efectos cuánticos en condiciones ambientales y destacan la importancia de aumentar el número de mediciones para reducir el error estadístico. 
+
+\end{abstract}
+
+%\begin{multicols}{2}
+\raggedcolumns
+
+\section{Introducción}
+El estudio de la cuantización de la conductancia en nanocontactos metálicos constituye un ejemplo accesible de fenómenos cuánticos en sistemas mesoscópicos. Cuando las dimensiones de un contacto se reducen a escalas atómicas, el transporte electrónico puede modelarse mediante canales unidimensionales independientes, cada uno contribuyendo con un cuanto de conductancia:
+
+\[
+G_0 = \frac{2 e^2}{h},
+\]
+
+donde \( e \) es la carga del electrón y \( h \) la constante de Planck. El factor 2 refleja la degeneración de espín \cite{landauer1957}. La conductancia total resulta entonces cuantizada en múltiplos enteros de \( G_0 \):
+
+\[
+G = n G_0,
+\]
+
+con \( n \) un entero.
+
+En la práctica, la presencia de resistencias en serie, como la resistencia de la fuente \( R_{\mathrm{out}} \) y una resistencia residual \( R_{\mathrm{res}} \) atribuida al desorden en el nanocontacto \cite{garcia1997}, provoca que las distancias entre los niveles de conductancia no sean exactamente iguales a \( G_0 \). Para corregir este efecto, se define una conductancia corregida:
+
+\[
+G_c = \left( G^{-1} - X \right)^{-1},
+\]
+
+donde \( X = R_{\mathrm{out}} + R_{\mathrm{res}} \) en unidades de $ \frac{1}{G_0}$. El parámetro \( X \) se determina minimizando la función:
+
+\[
+U = \sum_{i=1}^{N} \left( G_c(i) - i G_0 \right)^2,
+\]
+
+que permite obtener el valor real del cuanto de conductancia.
+
+La mayoría de los experimentos que observan este efecto se realizan a temperaturas criogénicas con el fin de suprimir las vibraciones térmicas \cite{holcomb1999}. Sin embargo, mediante el uso de contactos transitorios —donde el nanocontacto se forma y rompe en intervalos de microsegundos— es posible mantener la coherencia a temperatura ambiente \cite{costa1997}. Esta estrategia, propuesta en el ámbito educativo por Foley et al. \cite{foley1999}, posibilita la realización del experimento sin necesidad de criostatos.
+
+Este trabajo tiene como objetivo diseñar, ensamblar y operar un dispositivo experimental para medir la cuantización de la conductancia en nanocontactos de cobre a temperatura ambiente. Para ello, es necesario construir un circuito amplificador de bajo nivel de ruido capaz de detectar corrientes del orden de microamperios, generar nanocontactos transitorios mediante un oscilador mecánico, adquirir curvas de conductancia en función del tiempo y, finalmente, analizar los datos mediante histogramas para determinar el valor experimental del cuanto de conductancia \(G_0\) y compararlo con su valor teórico.
+
+
+\section{Desarrollo experimental}
+
+El montaje experimental se diseñó para medir variaciones de conductancia del orden del cuanto $G_0$, lo que implica detectar corrientes en el rango de los microamperios. En la Figura (\ref{montaje}) se muestra un esquema general de la disposición, mientras que la Figura (\ref{Circuito}) detalla el circuito implementado.
+
+La polarización del nano contacto se realizó mediante un divisor resistivo alimentado por baterías de $9 V$ . Las resistencias utilizadas fueron: $R_1 = 10$ $K\Omega$, $R_2 = 3.9$ $K\Omega$ y $R_3 = 39$ $\Omega$. Este arreglo permite obtener un voltaje de salida estable de aproximadamente $20 mV$, verificado con un multímetro digital. La elección de baterías en lugar de fuentes de alimentación convencionales se debió a que estas últimas introducían un ruido significativo en la señal.
+
+Para medir las corrientes esperadas, del orden de $1-10$ $\mu A$, se implementó un amplificador-conversor $\frac{I}{V}$ basado en el operacional OP-07, seleccionado por su bajo ruido. El circuito utiliza una resistencia de realimentación $R_f = 100$ $k\Omega$, lo que proporciona una ganancia de transimpedancia de $10^5 \frac{V}{A}$ , es decir, $1$ $\mu A$ $\rightarrow 0.1V$ . Se incorporaron capacitores de $1$ $\mu F$ en las entradas del operacional como filtros paso-bajo. La terminal inversora del OP-07 se conecta a uno de los cables del nano contacto, funcionando como tierra virtual, mientras que la salida se conecta directamente al osciloscopio.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{image.png}
+    \caption{Circuito implementado para la medición. Se muestra el divisor resistivo ( $10K\Omega$, $3.9 kΩ$, $39 \Omega$) alimentado por baterías de $9 V$, que provee una tensión de polarización de $20 mV$, y el amplificador-conversor corriente-voltaje basado en el operacional OP-07 con resistencia de realimentación de $100 k\Omega$ y capacitores de filtro de $1\mu F$.}
+    \label{Circuito}
+\end{figure}
+
+El nano contacto se formó entre dos cables de cobre. Uno de ellos permaneció fijo, mientras que el otro se acopló a un oscilador mecánico wave driver, excitado por un generador de funciones . La frecuencia de vibración se fijó en $15 Hz$  y la amplitud en  $5V_{\text{pp}}$. Estos valores se determinaron empíricamente: para frecuencias inferiores a $10Hz$  los contactos eran demasiado prolongados y no se observaba el efecto cuántico, por encima de $20Hz$  las vibraciones mecánicas introducían ruido excesivo.
+
+El osciloscopio se sincronizó con el mismo generador de funciones que excitaba el wave driver, utilizando la señal de salida del generador como trigger externo. Esta configuración asegura que las mediciones coincidan temporalmente con los instantes de formación del nano contacto. Se configuró el osciloscopio en modo de disparo por flanco ascendente, registrando $40$ barridos de $500$ $\mu s$ cada uno, con una frecuencia de muestreo de $2000$ puntos por barrido.
+
+Dado el bajo nivel de señal involucrado, todo el montaje se alojó dentro de una jaula de Faraday para minimizar el acople de interferencias electromagnéticas externas.
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{xzcsssc.png}
+    \caption{Diagrama esquemático del montaje experimental completo, que incluye: el generador de funciones conectado al wave driver responsable de generar la vibración del cable móvil; el circuito amplificador-conversor I-V para la conversión de la señal, el osciloscopio sincronizado con el wave driver para la adquisición de datos y la jaula de Faraday que contiene todo el sistema para minimizar interferencias electromagnéticas.}
+    \label{montaje}
+\end{figure}
+
+Para cada barrido, la corriente instantánea se calculó a partir del voltaje de salida del amplificador: 
+
+\[
+I(t) = \frac{V_{out}(t)}{R_f},
+\]
+La conductancia se obtuvo, entonces, como 
+\[
+G(t) = \frac{I(t)}{V},
+\]
+ donde $V = 20mV$  es el voltaje aplicado al nano contacto. Finalmente, la conductancia se expresó en unidades de $G_0 = \frac{2e^2}{h}$.
+
+\section{Resultados y discusión}
+
+\indent Las mediciones obtenidas por el osciloscopio se pueden observar en la figura \ref{Osci}. Se nota primeramente la presencia de los niveles de cuantización de la conductancia, los cuales se denominan escalones por tener pendiente nula. La escala de tiempos adquirida siempre fue de 500 $\mu s$ esto se debe a que se busca analizar el periodo de transición entre el choque y la separación de los cables, el cual ocurre en periodos de tiempo del orden de los microsegundos. Es en este periodo donde aparecen los niveles de cuantización de conductancia.
+\\
+\indent Es esperable que los escalones no aparezcan para los mismos valores de voltaje, ya que, como se ha aclarado antes, este es un experimento de alta sensibilidad. Para poder obtener con exactitud la posición de los escalones se genera un histograma a partir de todas las mediciones tomadas. Se hizo el histograma observable en la figura \ref{Histo} en base a 40 mediciones como las de la figura \ref{Osci}. En dicha figura se debe notar primero que se hace en base a la cantidad de puntos medidos para cada valor de conductancia, que se obtiene a partir del voltaje medido en el osciloscopio y el voltaje obtenido en el multímetro. En otras palabras, los escalones de cuantización de la figura \ref{Osci} pasaron a ser los picos del histograma de la figura \ref{Histo}.
+\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\linewidth]{Imagenes/Medicion osci.png}
+    \caption{Tres mediciones obtenidas por el osciloscopio, de voltaje a lo largo del tiempo, del momento de transición entre el choque y la separación de los cables. }
+    \label{Osci}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\linewidth]{Imagenes/Histograma.png}
+    \caption{ Histograma formado en base a las 40 mediciones tomadas de la cantidad de puntos en función de la conductancia en unidades de $\left[ 2e^{2}/h \right]$. Es importante aclarar que el primer pico del histograma no corresponde a un escalón de cuantización, sino al voltaje medido cuando los cables se encuentran separados, es por esto que se ubica cercano al valor '0' de cuantización. }
+    \label{Histo}
+\end{figure}
+
+\\
+\indent Para conocer las posiciones exactas de cada uno de los picos y la distancia entre estos, se  realizaron ajustes gaussianos para cada uno de los picos. Esto se puede observar en la figura \ref{Gauss}. Las posiciones obtenidas fueron P1 = (0.0342 ± 0.0006) $2e^{2}/h$, P2 = (0.460 ± 0.001) $2e^{2}/h$, P3 = (0.8395 ± 0.0005) $2e^{2}/h$ y 
+P4 = (1.1276 ± 0.0005) $2e^{2}/h$. Las distancias entre estos son D1 = (0.4258 ± 0.0016) $2e^{2}/h$, D2 =  (0.3795 ± 0.0015) $2e^{2}/h$ y D3 = (0.288 ± 0.001) $2e^{2}/h$.
+\\
+\indent Es importante notar que las distancias entre cada pico deberían rondar cercanas al valor de 1 en unidades de $2e^{2}/h$, lo cual no se cumple para las distancias calculadas. Esto se debe a que hasta este punto no se tiene en cuenta el error proveniente de las resistencias, tanto del circuito amplificador como del circuito divisor resistivo y de las resistencias de ambos cables. Es por esto que, en función del valor de $G_{0}$ y la suma de estas resistencias, que se definen como $X = R_{res} + R_{out}$. Siendo $R_{res}$ un valor desconocido de las resistencias residuales del circuito y $R_{out}$ la resistencia de salida de valor conocido, $R_{out} = 39  \Omega$. Finalmente buscamos el valor de $G_{c}$, la cuantización corregida, la cual se define como $G_{c} = (G_{0}^{-1} - X)^{-1}$.
+\\ 
+\indent Al no conocer el valor de $R_{res}$ se buscó estimar el valor de X mediante un ajuste por cuadrados mínimos. Dicho ajuste se realizo a partir de los tres picos obtenidos del ajuste gaussiano. Se puede observar el ajuste por cuadrados mínimos en la figura \ref{cuadrados}. Inicialmente no se confía en el ajuste realizado, ya que a pesar de que este ajusta correctamente los puntos medidos, el hecho de tener unicamente tres puntos no proporciona la suficiente información acerca de la tendencia esperada. No obstante el valor de X obtenido a partir del ajuste es coherente con el valor de $G_{c}$ y los valores de $R_{res}$ y $R_{out}$. El valor de X estimado fue X = (0.563 ± 0.032) $h/2e^{2}$. Al haber utilizado un modelo experimental corroborado como correcto en experimentos de la misma índole que este y al obtener un valor de X coherente se decidió confiar en el marco teórico y los resultados obtenidos para proseguir con el experimento en cuestión.
+\indent Una vez obtenido el valor de X se pudo estimar correctamente el valor de $G_{c}$ y una mejor estimación de las posiciones de los niveles de cuantización. 
+$G_{c}$ = (0.93 ± 0.04) $2e^{2}/h$. Las posiciones obtenidas fueron P1 = (0.719 ± 0.045) $2e^{2}/h$, P2 = (1.651 ± 0.091) $2e^{2}/h$, P3 = (3.11 ± 0.032) $2e^{2}/h$.
+
+
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\linewidth]{Imagenes/Gaussiana.png}
+    \caption{Ajustes Gaussianos de cada uno de los picos. En lineas punteadas se realizaron ajustes gaussianos particulares para cada pico y en rojo se puede observar el conjunto de todos los ajustes.}
+    \label{Gauss}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\linewidth]{Imagenes/Cuadrados.png}
+    \caption{ Ajuste por cuadrados mínimos de los 3 picos medidos en el ajuste gaussiano para obtener el valor de X.}
+    \label{cuadrados}
+\end{figure}
+
+\section{Conclusiones}
+
+\indent El análisis experimental permitió encontrar los niveles de cuantización de la conductancia para nanocontactos en cobre. Se estimo la posición de estos obteniendo un resultado de la cuantización, $G_{c}$ = (0.93 ± 0.04) $2e^{2}/h$, que se aproxima al teórico ($G_{0}$ = $2e^{2}/h$). Además se estableció un método para poder estimar el error de la cuantización al momento de calcular en valor de X, X = (0.563 ± 0.032) $h/2e^{2}$. Esto se logró teniendo en cuenta el  error debido al ajuste gaussiano y teniendo en cuenta tambien el error proveniente del ajuste por cuadrados mínimos. Finamente la obtención del error de X da pie a poder estimar el error de G_{c}. 
+
+También se observó que mientras mayor sea la cantidad de mediciones tomadas, mejor se estimara el resultado final de  $G_{c}$debido a la reducción del error estadístico. Es por esta razón que recomendamos a futuros estudiantes que repliquen esta practica que tomen entre 100 y 200 mediciones
+\\
+
+\begin{thebibliography}{9}
+\bibitem{landauer1957} 
+R. Landauer, \emph{Spatial variation of currents and fields due to localized scatterers in metallic conduction}, IBM J. Res. Dev. \textbf{1}, 223 (1957).
+
+\bibitem{garcia1997} 
+P. García-Mochales y P. A. Serena, \emph{Disorder as origin of residual resistance in nanowires}, Phys. Rev. Lett. \textbf{79}, 2316 (1997).
+
+\bibitem{holcomb1999} 
+D. F. Holcomb, \emph{Quantum electrical transport in samples of limited dimensions}, Am. J. Phys. \textbf{67}, 278 (1999).
+
+\bibitem{costa1997} 
+J. L. Costa-Krämer, N. García y H. Olin, \emph{Conductance quantization histograms of gold nanowires at 4 K}, Phys. Rev. B \textbf{55}, 12910 (1997).
+
+\bibitem{foley1999} 
+E. L. Foley, D. Candela, K. M. Martini y M. T. Tuominen, \emph{An undergraduate laboratory experiment on quantized conductance in nanocontacts}, Am. J. Phys. \textbf{67}, 389 (1999).
+\end{thebibliography}
+\end{document}
+
+
+%Figura:
+%\begin{figure}[H]
+    %\centering
+    %\includegraphics[width=0.65\linewidth]{image.png}
+    %\caption{Curva característica del flujo de calor por unidad de área, $\frac{\dot{Q}} {A}$, en función del incremento de temperatura, \( \Delta T = T - T_{SAT} \), que ilustra las diferentes etapas de transferencia de calor durante el fenómeno de Leidenfrost. En este caso se introdujo un objeto de cobre en agua. El ciclo se recorre de izquierda a derecha, a diferencia de la mayoría de los experimentos, incluyendo el del informe en cuestión, donde las etapas ocurren en sentido opuesto, de la VI a la I. \cite{curzon1978}}
+    %\label{Leidenpaper}
+%\end{figure}

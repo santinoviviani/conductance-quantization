@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath,amssymb}
+\usepackage[hang,small,labelfont=bf,up]{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{siunitx}
+\graphicspath{{../figures/}}
+\linespread{1.05}
+
+\title{\textbf{Conductance quantization in copper nanocontacts}}
+\author{Santino Viviani and Lucas Virzi\\[1mm]
+\small Laboratorio 4 --- B.Sc. in Physics, FCEN, Universidad de Buenos Aires}
+\date{December 2025 \quad\textbullet\quad revised version, December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent We built a device to observe conductance quantization in copper nanocontacts at room temperature: a transient contact driven by a mechanical oscillator, biased at \SI{20}{mV}, and a low-noise current-to-voltage converter. We recorded 40 sweeps in which the conductance falls through flat plateaus as the contact breaks. With the calibration of the circuit (\SI{0.155}{V} per quantum $G_0 = 2e^2/h$), the plateaus sit at 7.2--7.7 and 3.3--4.1\,$G_0$, which are not whole multiples. The $1\,G_0$ step is hidden by an amplifier oscillation of about \SI{280}{kHz} that appears when the contact opens. A Monte Carlo simulation shows that, with a stable amplifier, 100 to 200 sweeps would locate the $1\,G_0$ peak to within a few hundredths of a quantum.
+\end{abstract}
+
+\paragraph{About this version.} This report is a 2026 revision of the original 2025 report, which is kept in the repository under \nolinkurl{report/original_2025/} (in Spanish). The raw data were not preserved; the values were obtained from the digitized original figures. Two things change with respect to the original: (i) the original histogram was in volts, not in units of $G_0$, because the calibration factor had not been applied, so the series-resistance parameter $X$ does not have the physical meaning it was given (section~\ref{sec:calibration}); (ii) we identified an amplifier oscillation that prevents seeing the $1\,G_0$ step (section~\ref{sec:oscillation}). Section~\ref{sec:simulation} summarizes a simulation added in 2026. A Spanish version of this report is available in \nolinkurl{report/informe.pdf}.
+
+\section{Introduction}
+
+When a metallic contact is reduced to atomic dimensions, electron transport can be described by independent one-dimensional channels, each contributing one conductance quantum~\cite{landauer1957}
+\begin{equation}
+  G_0 = \frac{2e^2}{h} \approx \SI{77.5}{\micro S},
+\end{equation}
+where $e$ is the electron charge, $h$ Planck's constant, and the factor 2 accounts for spin degeneracy. The total conductance is $G = n\,G_0$, with $n$ an integer.
+
+Most of these experiments are done at cryogenic temperatures to suppress thermal vibrations~\cite{holcomb1999}. With transient contacts, which form and break within microseconds, the effect can be observed at room temperature~\cite{costa1997}; Foley et al. proposed this approach for a teaching laboratory~\cite{foley1999}.
+
+In practice, resistances in series with the contact (the output resistance of the source and a residual resistance due to disorder~\cite{garcia1997}) shift the levels away from exact multiples of $G_0$. The original report corrected for this with
+\begin{equation}
+  G_c = \left(G^{-1} - X\right)^{-1},
+  \label{eq:correction}
+\end{equation}
+where $X$, in units of $1/G_0$, is the total series resistance, fitted by minimizing $U = \sum_i \left(G_c(i) - i\,G_0\right)^2$.
+
+The goal was to design, build and operate a device to measure conductance quantization in copper nanocontacts at room temperature.
+
+\section{Experimental setup}
+
+The nanocontact forms between two copper wires: one fixed and one mounted on a mechanical wave driver, excited by a function generator at \SI{15}{Hz} and \SI{5}{Vpp} (figure~\ref{fig:setup}). These values were found empirically: below \SI{10}{Hz} the contacts lasted too long and the effect was not observed, and above \SI{20}{Hz} the vibrations added too much noise. The whole setup was placed inside a Faraday cage.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\linewidth]{setup_diagram_en.png}
+  \caption{Block diagram: the function generator drives the wave driver, which moves one of the wires; the voltage divider biases the contact and the amplifier converts the current into a voltage. Everything sits inside a Faraday cage.}
+  \label{fig:setup}
+\end{figure}
+
+The contact was biased with a voltage divider (a \SI{10}{k\Omega} potentiometer, \SI{3.9}{k\Omega} and \SI{39}{\Omega}) powered by a \SI{9}{V} battery, giving about \SI{20}{mV}, checked with a multimeter (figure~\ref{fig:circuit}). We used batteries because the power supplies introduced significant noise.
+
+The current, of the order of 1 to \SI{10}{\micro A}, was measured with a current-to-voltage converter built around the low-noise OP-07 op-amp, with a feedback resistor $R_f = \SI{100}{k\Omega}$ (transimpedance gain of $\SI{e5}{V/A}$). The inverting input, a virtual ground, is connected to one of the wires and the output to the oscilloscope. \SI{1}{\micro F} capacitors on the op-amp's supply inputs filter the noise of the batteries.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{circuit_en.png}
+  \caption{Circuit: voltage divider biasing the contact and current-to-voltage converter with the OP-07.}
+  \label{fig:circuit}
+\end{figure}
+
+The oscilloscope was triggered by the function generator, so that each sweep caught the forming and breaking of the contact. We recorded 40 sweeps of \SI{500}{\micro s} with 2000 points each.
+
+The conductance follows from the output voltage:
+\begin{equation}
+  I = \frac{V_{out}}{R_f}, \qquad G = \frac{I}{V}
+  \quad\Rightarrow\quad
+  \frac{G}{G_0} = \frac{V_{out}}{R_f\,V\,G_0},
+  \label{eq:calibration}
+\end{equation}
+so one quantum corresponds to $R_f V G_0 \approx \SI{0.155}{V}$ at the oscilloscope.
+
+\section{Results and discussion}
+
+\subsection{Calibration}
+\label{sec:calibration}
+
+Figure~\ref{fig:traces} shows three sweeps converted to units of $G_0$ with equation~\eqref{eq:calibration} (blue, orange and green). The conductance falls through flat plateaus: about 7.2--7.7\,$G_0$ when the contact starts to break and 3.3--4.1\,$G_0$ later, with jumps of several quanta between plateaus.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{traces_in_g0.png}
+  \caption{Three oscilloscope sweeps (blue, orange and green) converted to units of $G_0$.}
+  \label{fig:traces}
+\end{figure}
+
+In the original report, the histogram of the 40 sweeps was built directly from $V_{out}$: its axis runs from $-0.4$ to 1.25, the same range as the voltage in volts, although it was labelled in $G_0$. With the calibration applied, its peaks sit at about 3.3, 5.5 and 7.3\,$G_0$ (figure~\ref{fig:histogram}). The peaks at 0.46, 0.84 and 1.13 reported originally were therefore voltages.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{histogram_in_g0.png}
+  \caption{Histogram of the 40 sweeps with the calibration applied.}
+  \label{fig:histogram}
+\end{figure}
+
+This changes the meaning of the fit of equation~\eqref{eq:correction}. With the original peaks it gave $X = 0.563/G_0$, which corresponds to \SI{7.3}{k\Omega} in series, while the output resistance of the divider is \SI{39}{\Omega}. The fit was compensating for the missing calibration factor, not for a real resistance. The corrected positions it gave (0.72, 1.65 and 3.11) were not close to 1, 2 and 3 either. The final value $G_c = 0.93\,G_0$ of the original report could not be reproduced.
+
+\subsection{Amplifier oscillation}
+\label{sec:oscillation}
+
+While the contact is closed, the noise of the signal is about \SI{10}{mV} (less than $0.1\,G_0$). When it opens, an oscillation of about \SI{280}{kHz} and $\pm\SI{0.15}{V}$, that is $\pm 1\,G_0$, appears (figure~\ref{fig:oscillation}). The $1\,G_0$ step, the last one before the contact breaks, has the same size as the oscillation and cannot be told apart from it.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{open_contact_oscillation.png}
+  \caption{Left: signal with the contact open (blue, orange and green: the three sweeps), with the $\pm 1\,G_0$ band shaded. Right: spectrum of that signal.}
+  \label{fig:oscillation}
+\end{figure}
+
+The behaviour is consistent with the instability of a current-to-voltage converter. With the contact closed, the \SI{39}{\Omega} of the divider at the input keep the loop stable; with the contact open only the input capacitance $C_{in}$ remains, and the circuit rings at roughly
+\begin{equation}
+  f \approx \sqrt{\frac{GBW}{2\pi R_f C_{in}}},
+\end{equation}
+where $GBW \approx \SI{0.6}{MHz}$ is the typical gain-bandwidth product of the OP-07~\cite{op07}. An input capacitance of about \SI{12}{pF} explains the observed \SI{280}{kHz}. A capacitor of about \SI{6}{pF} in parallel with $R_f$ would probably have removed the oscillation while keeping a bandwidth of about \SI{280}{kHz}. This explanation is an estimate that could not be checked on the circuit.
+
+\section{Simulation (2026)}
+\label{sec:simulation}
+
+We simulated contacts breaking in steps of whole quanta and passed each trace through the same electronics: bias, converter, noise and oscillation. The contact parameters were chosen so that the simulated traces look like the measured ones. The code is in the repository (\nolinkurl{src/conductance_model.py} and \nolinkurl{notebooks/analysis.ipynb}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{simulated_histograms.png}
+  \caption{Simulated histograms (400 sweeps) for four versions of the electronics. Black: true conductance; blue: measured.}
+  \label{fig:simulation}
+\end{figure}
+
+With the electronics as built, the oscillation turns the open-contact peak into a band that reaches $\pm 1\,G_0$, and its edge falls on the $1\,G_0$ peak (figure~\ref{fig:simulation}). Without the oscillation, the peak appears even at \SI{20}{mV}. Raising the bias to \SI{80}{mV}, the maximum the divider allows, also makes it visible, because a quantum grows to \SI{0.62}{V}. With a stable amplifier, the uncertainty in the position of the $1\,G_0$ peak is about $\pm 0.05\,G_0$ with 40 sweeps and $\pm 0.02\,G_0$ with 100 to 200.
+
+\section{Conclusions}
+
+We built a device that forms transient copper nanocontacts at room temperature and measures their conductance with a low-noise current-to-voltage converter. The conductance falls through flat plateaus for a few microseconds as the contact breaks, the behaviour expected for a contact a few atoms wide. With the correct calibration, the measured plateaus lie at 3.3--7.7\,$G_0$ and are not whole multiples, and the $1\,G_0$ step is hidden by an amplifier oscillation. To observe quantization with this setup, the first step would be to stabilize the amplifier with a capacitor of a few picofarads in parallel with $R_f$; then 100 to 200 sweeps would locate the $1\,G_0$ peak precisely.
+
+\begin{thebibliography}{9}
+\bibitem{landauer1957} R. Landauer, \emph{Spatial variation of currents and fields due to localized scatterers in metallic conduction}, IBM J. Res. Dev. \textbf{1}, 223 (1957).
+\bibitem{garcia1997} P. García-Mochales and P. A. Serena, \emph{Disorder as origin of residual resistance in nanowires}, Phys. Rev. Lett. \textbf{79}, 2316 (1997).
+\bibitem{holcomb1999} D. F. Holcomb, \emph{Quantum electrical transport in samples of limited dimensions}, Am. J. Phys. \textbf{67}, 278 (1999).
+\bibitem{costa1997} J. L. Costa-Krämer, N. García and H. Olin, \emph{Conductance quantization histograms of gold nanowires at 4 K}, Phys. Rev. B \textbf{55}, 12910 (1997).
+\bibitem{foley1999} E. L. Foley, D. Candela, K. M. Martini and M. T. Tuominen, \emph{An undergraduate laboratory experiment on quantized conductance in nanocontacts}, Am. J. Phys. \textbf{67}, 389 (1999).
+\bibitem{op07} Analog Devices, \emph{OP07 Ultralow Offset Voltage Operational Amplifier}, datasheet.
+\end{thebibliography}
+
+\end{document}

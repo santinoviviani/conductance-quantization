@@ -1,0 +1,153 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath,amssymb}
+\usepackage[hang,small,labelfont=bf,up]{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}}
+\graphicspath{{../figures/}}
+\linespread{1.05}
+
+\title{\textbf{Cuantización de la conductancia en nanocontactos de cobre}}
+\author{Santino Viviani y Lucas Virzi\\[1mm]
+\small Laboratorio 4 --- Licenciatura en Ciencias Físicas, FCEN, Universidad de Buenos Aires}
+\date{Diciembre de 2025 \quad\textbullet\quad versión revisada, diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Se construyó un dispositivo para observar la cuantización de la conductancia en nanocontactos de cobre a temperatura ambiente: un contacto transitorio generado por un oscilador mecánico, polarizado con \SI{20}{mV}, y un conversor corriente-tensión de bajo ruido. Se registraron 40 barridos en los que la conductancia cae por escalones planos a medida que el contacto se rompe. Con la calibración del circuito ($\SI{0,155}{V}$ por cuanto $G_0 = 2e^2/h$), los escalones se ubican en 7,2--7,7 y 3,3--4,1\,$G_0$, valores que no son múltiplos enteros. El escalón de $1\,G_0$ queda oculto por una oscilación del amplificador de unos \SI{280}{kHz} que aparece al abrirse el contacto. Una simulación de Monte Carlo muestra que, con el amplificador estabilizado, 100 a 200 barridos alcanzarían para ubicar el pico de $1\,G_0$ con una incertidumbre de unas centésimas de cuanto.
+\end{abstract}
+
+\paragraph{Nota sobre esta versión.} Este informe es una revisión, hecha en 2026, del informe original de 2025, que se conserva en el repositorio en \nolinkurl{report/original_2025/}. Los datos crudos no se conservaron; las cifras se obtuvieron de las figuras originales digitalizadas. Respecto del original cambian dos cosas: (i) el histograma original estaba en volts y no en unidades de $G_0$, porque no se había aplicado el factor de calibración, y en consecuencia el parámetro de resistencia en serie $X$ no tiene el significado físico que se le había dado (sección~\ref{sec:calibracion}); (ii) se identificó una oscilación del amplificador que impide ver el escalón de $1\,G_0$ (sección~\ref{sec:oscilacion}). La sección~\ref{sec:simulacion} resume una simulación agregada en 2026. Hay una versión en inglés de este informe en \nolinkurl{report/report_en.pdf}.
+
+\section{Introducción}
+
+Cuando las dimensiones de un contacto metálico se reducen a escala atómica, el transporte electrónico puede describirse con canales unidimensionales independientes, cada uno de los cuales aporta un cuanto de conductancia~\cite{landauer1957}
+\begin{equation}
+  G_0 = \frac{2e^2}{h} \approx \SI{77,5}{\micro S},
+\end{equation}
+donde $e$ es la carga del electrón, $h$ la constante de Planck y el factor 2 refleja la degeneración de espín. La conductancia total resulta $G = n\,G_0$, con $n$ entero.
+
+La mayoría de estos experimentos se hacen a temperaturas criogénicas para suprimir las vibraciones térmicas~\cite{holcomb1999}. Con contactos transitorios, que se forman y se rompen en microsegundos, el efecto puede observarse a temperatura ambiente~\cite{costa1997}; Foley y colaboradores propusieron esta estrategia como experimento de laboratorio~\cite{foley1999}.
+
+En la práctica, las resistencias en serie con el contacto (la de salida de la fuente y una resistencia residual asociada al desorden~\cite{garcia1997}) hacen que los niveles no queden exactamente en múltiplos de $G_0$. El informe original corregía ese efecto con
+\begin{equation}
+  G_c = \left(G^{-1} - X\right)^{-1},
+  \label{eq:correccion}
+\end{equation}
+donde $X$, en unidades de $1/G_0$, es la resistencia en serie total, y se ajustaba minimizando $U = \sum_i \left(G_c(i) - i\,G_0\right)^2$.
+
+El objetivo fue diseñar, armar y operar un dispositivo para medir la cuantización de la conductancia en nanocontactos de cobre a temperatura ambiente.
+
+\section{Desarrollo experimental}
+
+El nanocontacto se forma entre dos cables de cobre: uno fijo y otro montado sobre un oscilador mecánico (\emph{wave driver}) excitado por un generador de funciones a \SI{15}{Hz} y \SI{5}{Vpp} (figura~\ref{fig:montaje}). Estos valores se determinaron empíricamente: por debajo de \SI{10}{Hz} los contactos eran demasiado prolongados y no se observaba el efecto, y por encima de \SI{20}{Hz} las vibraciones introducían demasiado ruido. Todo el montaje se alojó dentro de una jaula de Faraday.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\linewidth]{setup_diagram.png}
+  \caption{Diagrama del montaje: el generador de funciones excita el \emph{wave driver}, que mueve uno de los cables; el divisor resistivo polariza el contacto y el amplificador convierte la corriente en tensión. Todo está dentro de una jaula de Faraday.}
+  \label{fig:montaje}
+\end{figure}
+
+La polarización se hizo con un divisor resistivo ($\SI{10}{k\Omega}$ variable, $\SI{3,9}{k\Omega}$ y $\SI{39}{\Omega}$) alimentado por una batería de \SI{9}{V}, que entrega unos \SI{20}{mV}, verificados con un multímetro (figura~\ref{fig:circuito}). Se usaron baterías porque las fuentes de alimentación introducían ruido significativo.
+
+La corriente, del orden de 1 a \SI{10}{\micro A}, se midió con un conversor corriente-tensión basado en el operacional de bajo ruido OP-07, con una resistencia de realimentación $R_f = \SI{100}{k\Omega}$ (ganancia de transimpedancia de $\SI{e5}{V/A}$). La entrada inversora, que funciona como tierra virtual, se conecta a uno de los cables y la salida al osciloscopio. Capacitores de \SI{1}{\micro F} en las entradas de alimentación del operacional filtran el ruido de las baterías.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{circuit.png}
+  \caption{Circuito: divisor resistivo que polariza el contacto y conversor corriente-tensión con el OP-07.}
+  \label{fig:circuito}
+\end{figure}
+
+El osciloscopio se sincronizó con el generador de funciones, de modo que cada barrido capturara la formación y ruptura del contacto. Se registraron 40 barridos de \SI{500}{\micro s} con 2000 puntos cada uno.
+
+La conductancia se obtiene de la tensión de salida:
+\begin{equation}
+  I = \frac{V_{out}}{R_f}, \qquad G = \frac{I}{V}
+  \quad\Rightarrow\quad
+  \frac{G}{G_0} = \frac{V_{out}}{R_f\,V\,G_0},
+  \label{eq:calibracion}
+\end{equation}
+de modo que un cuanto corresponde a $R_f V G_0 \approx \SI{0,155}{V}$ en el osciloscopio.
+
+\section{Resultados y discusión}
+
+\subsection{Calibración}
+\label{sec:calibracion}
+
+La figura~\ref{fig:trazas} muestra tres barridos convertidos a unidades de $G_0$ con la ecuación~\eqref{eq:calibracion} (azul, naranja y verde). La conductancia cae por escalones planos: unos 7,2--7,7\,$G_0$ cuando el contacto empieza a romperse y 3,3--4,1\,$G_0$ después, con saltos de varios cuantos entre escalones.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{traces_in_g0.png}
+  \caption{Tres barridos del osciloscopio (azul, naranja y verde) convertidos a unidades de $G_0$.}
+  \label{fig:trazas}
+\end{figure}
+
+En el informe original, el histograma de los 40 barridos se construyó directamente con $V_{out}$: su eje va de $-0{,}4$ a 1,25, el mismo rango que la tensión en volts, aunque estaba rotulado en $G_0$. Aplicando la calibración, sus picos quedan en unos 3,3, 5,5 y 7,3\,$G_0$ (figura~\ref{fig:histograma}). Los picos en 0,46, 0,84 y 1,13 que se informaban originalmente eran, por lo tanto, tensiones.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{histogram_in_g0.png}
+  \caption{Histograma de los 40 barridos con la calibración aplicada.}
+  \label{fig:histograma}
+\end{figure}
+
+Esto cambia la interpretación del ajuste de la ecuación~\eqref{eq:correccion}. Con los picos originales se obtenía $X = 0{,}563/G_0$, que equivale a \SI{7,3}{k\Omega} en serie, cuando la resistencia de salida del divisor es de \SI{39}{\Omega}. El ajuste estaba compensando la falta del factor de calibración y no una resistencia real. Las posiciones corregidas que se obtenían (0,72; 1,65 y 3,11) tampoco quedaban cerca de 1, 2 y 3. El valor final $G_c = 0{,}93\,G_0$ del informe original no pudo reproducirse.
+
+\subsection{Oscilación del amplificador}
+\label{sec:oscilacion}
+
+Mientras el contacto está cerrado, el ruido de la señal es de unos \SI{10}{mV} (menos de $0{,}1\,G_0$). Al abrirse aparece una oscilación de unos \SI{280}{kHz} y $\pm\SI{0,15}{V}$, es decir $\pm 1\,G_0$ (figura~\ref{fig:oscilacion}). El escalón de $1\,G_0$, el último antes de la ruptura, tiene el mismo tamaño que la oscilación, por lo que no puede distinguirse.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{open_contact_oscillation.png}
+  \caption{Izquierda: señal con el contacto abierto (azul, naranja y verde: los tres barridos), con la banda de $\pm 1\,G_0$ sombreada. Derecha: espectro de esa señal.}
+  \label{fig:oscilacion}
+\end{figure}
+
+El comportamiento es compatible con la inestabilidad de un conversor corriente-tensión. Con el contacto cerrado, los \SI{39}{\Omega} del divisor en la entrada mantienen estable el lazo; con el contacto abierto solo queda la capacidad de entrada $C_{in}$, y el circuito oscila a aproximadamente
+\begin{equation}
+  f \approx \sqrt{\frac{GBW}{2\pi R_f C_{in}}},
+\end{equation}
+donde $GBW \approx \SI{0,6}{MHz}$ es el producto ganancia-ancho de banda típico del OP-07~\cite{op07}. Una capacidad de entrada de unos \SI{12}{pF} explica los \SI{280}{kHz} observados. Un capacitor de unos \SI{6}{pF} en paralelo con $R_f$ probablemente hubiera eliminado la oscilación manteniendo un ancho de banda de unos \SI{280}{kHz}. Esta explicación es una estimación que no pudo comprobarse sobre el circuito.
+
+\section{Simulación (2026)}
+\label{sec:simulacion}
+
+Se simularon rupturas de contactos con escalones de cuantos enteros, pasando cada traza por la misma electrónica: tensión aplicada, conversor, ruido y oscilación. Los parámetros del contacto se eligieron para que las trazas simuladas se parezcan a las medidas. El código está en el repositorio (\nolinkurl{src/conductance_model.py} y \nolinkurl{notebooks/analysis.ipynb}); las figuras de esta sección están en inglés.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{simulated_histograms.png}
+  \caption{Histogramas simulados (400 barridos) para cuatro versiones de la electrónica. En negro, la conductancia real; en azul, la medida.}
+  \label{fig:simulacion}
+\end{figure}
+
+Con la electrónica tal como se armó, la oscilación convierte el pico del contacto abierto en una banda que llega a $\pm 1\,G_0$, y su borde cae sobre el pico de $1\,G_0$ (figura~\ref{fig:simulacion}). Sin la oscilación, el pico aparece incluso con \SI{20}{mV}. Subir la tensión a \SI{80}{mV}, el máximo que permite el divisor, también lo hace visible, porque un cuanto pasa a valer \SI{0,62}{V}. Con el amplificador estabilizado, la incertidumbre en la posición del pico de $1\,G_0$ es de unos $\pm 0{,}05\,G_0$ con 40 barridos y de $\pm 0{,}02\,G_0$ con 100 a 200.
+
+\section{Conclusiones}
+
+Se construyó un dispositivo que forma nanocontactos de cobre transitorios a temperatura ambiente y mide su conductancia con un conversor corriente-tensión de bajo ruido. Se observó que la conductancia cae por escalones planos durante unos microsegundos al romperse el contacto, el comportamiento esperado para un contacto de pocos átomos. Con la calibración correcta, los escalones medidos están en 3,3--7,7\,$G_0$ y no son múltiplos enteros, y el escalón de $1\,G_0$ queda oculto por una oscilación del amplificador. Para observar la cuantización con este montaje, lo primero sería estabilizar el amplificador con un capacitor de pocos picofaradios en paralelo con $R_f$; con eso, 100 a 200 barridos alcanzarían para ubicar el pico de $1\,G_0$ con buena precisión.
+
+\begin{thebibliography}{9}
+\bibitem{landauer1957} R. Landauer, \emph{Spatial variation of currents and fields due to localized scatterers in metallic conduction}, IBM J. Res. Dev. \textbf{1}, 223 (1957).
+\bibitem{garcia1997} P. García-Mochales y P. A. Serena, \emph{Disorder as origin of residual resistance in nanowires}, Phys. Rev. Lett. \textbf{79}, 2316 (1997).
+\bibitem{holcomb1999} D. F. Holcomb, \emph{Quantum electrical transport in samples of limited dimensions}, Am. J. Phys. \textbf{67}, 278 (1999).
+\bibitem{costa1997} J. L. Costa-Krämer, N. García y H. Olin, \emph{Conductance quantization histograms of gold nanowires at 4 K}, Phys. Rev. B \textbf{55}, 12910 (1997).
+\bibitem{foley1999} E. L. Foley, D. Candela, K. M. Martini y M. T. Tuominen, \emph{An undergraduate laboratory experiment on quantized conductance in nanocontacts}, Am. J. Phys. \textbf{67}, 389 (1999).
+\bibitem{op07} Analog Devices, \emph{OP07 Ultralow Offset Voltage Operational Amplifier}, hoja de datos.
+\end{thebibliography}
+
+\end{document}
